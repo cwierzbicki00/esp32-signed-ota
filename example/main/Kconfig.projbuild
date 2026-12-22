@@ -1,0 +1,40 @@
+menu "Demo app"
+
+    config DEMO_MANIFEST_URL
+        string "Manifest address"
+        default "https://updates.example.com/demo-device/stable/manifest.json"
+
+    config DEMO_TEST_CA
+        bool "Trust the test CA file named by the TEST_CA environment variable"
+        default n
+        help
+            Emulator tests only. Leave off so the public CA bundle is used.
+
+    choice DEMO_FAULT
+        prompt "Fault to build in, for testing rollback"
+        default DEMO_FAULT_NONE
+        config DEMO_FAULT_NONE
+            bool "None"
+        config DEMO_FAULT_SELFTEST
+            bool "Self-test always fails"
+        config DEMO_FAULT_LEAK
+            bool "Memory runs out during the self-test"
+        config DEMO_FAULT_CRASH
+            bool "Crash during start-up"
+        config DEMO_FAULT_HANG
+            bool "Main task spins forever during start-up"
+        config DEMO_FAULT_BLOCK
+            bool "Main task waits forever during start-up"
+        config DEMO_FAULT_NVS_FULL
+            bool "Settings storage is full"
+    endchoice
+
+    config DEMO_BUSY_START_S
+        int "Seconds after start when the demo pretends to be busy"
+        default 0
+
+    config DEMO_BUSY_S
+        int "Seconds that the demo stays busy"
+        default 0
+
+endmenu

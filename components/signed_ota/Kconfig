@@ -1,0 +1,42 @@
+menu "Signed OTA"
+
+    config SIGNED_OTA_CHECK_INTERVAL_S
+        int "Seconds between update checks"
+        default 86400
+        range 10 2592000
+        help
+            Each wait also gets up to 10 percent random extra time, so a fleet
+            does not reach the server all at once.
+
+    config SIGNED_OTA_RETRY_S
+        int "Seconds before retrying a failed or postponed check"
+        default 900
+        range 5 86400
+
+    config SIGNED_OTA_DOWNLOAD_TIMEOUT_S
+        int "Longest time one download may take, in seconds"
+        default 1800
+        range 60 86400
+
+    config SIGNED_OTA_SELFTEST_TIMEOUT_S
+        int "Seconds after power-on in which a new image has to prove itself"
+        default 300
+        range 10 3600
+        help
+            If it has not, it is rolled back.
+
+    config SIGNED_OTA_GUARD_MARGIN_S
+        int "Extra seconds before a new image that is stuck is reset"
+        default 120
+        range 10 600
+        help
+            Must be longer than one self_test() call plus one slow server check,
+            which can take over 60 seconds. The reset also rolls the image back,
+            but does not call before_restart().
+
+    config SIGNED_OTA_MAX_ATTEMPTS
+        int "Install attempts per version before that version is ignored"
+        default 3
+        range 1 10
+
+endmenu

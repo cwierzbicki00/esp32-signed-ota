@@ -1,0 +1,9 @@
+build*/
+out/
+*.pem
+*.key
+.DS_Store
+sdkconfig
+sdkconfig.old
+sdkconfig.local
+__pycache__/
