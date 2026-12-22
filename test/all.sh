@@ -22,6 +22,7 @@ build 0 "$b c61 esp32c61 1.0.0
          $b base esp32c3 1.0.0
          $b good esp32c3 1.1.0
          $b short-limit esp32c3 1.0.0 demo-device CONFIG_SIGNED_OTA_DOWNLOAD_TIMEOUT_S=60
+         $b slow-retry esp32c3 1.0.0 demo-device CONFIG_SIGNED_OTA_RETRY_S=900
          $b fault-block esp32c3 1.2.0 demo-device CONFIG_DEMO_FAULT_BLOCK=y" & p1=$!
 build 1 "$b c61-hardened esp32c61 1.0.0
          $b fault-selftest esp32c3 1.2.0 demo-device CONFIG_DEMO_FAULT_SELFTEST=y

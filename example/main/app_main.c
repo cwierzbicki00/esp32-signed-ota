@@ -40,10 +40,14 @@ static bool self_test(void *ctx)
     if (esp_timer_get_time() < 10 * 1000000LL) {
         return false; /* lets the network come up first */
     }
+    /* Room for two network packets stays free. Without it the emulator's Ethernet
+     * driver loops forever, and the watchdog would end the test before this check does. */
+    void *packets = malloc(3200);
     for (size_t block = 4096; block >= 32; block /= 2) {
-        while (esp_get_free_heap_size() > 6000 + block && malloc(block) != NULL) {
+        while (esp_get_free_heap_size() > 2800 + block && malloc(block) != NULL) {
         }
     }
+    free(packets);
     ESP_LOGE(TAG, "built-in fault: %u bytes of memory left", (unsigned)esp_get_free_heap_size());
     return true;
 #else
@@ -124,4 +128,5 @@ void app_main(void)
     };
     ESP_ERROR_CHECK(signed_ota_start(&ota)); /* before the network, see signed_ota.h */
     ESP_ERROR_CHECK(example_connect());
+    signed_ota_check_now(); /* the network is up, so do not wait for the next retry */
 }

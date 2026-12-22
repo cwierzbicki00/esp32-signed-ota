@@ -159,6 +159,15 @@ def good_update(server, device):
     assert server.image_requests == 1
 
 
+def checks_when_network_connects(server, device):
+    """The first check fails because there is no network yet. The next must not wait 900 s."""
+    server.offer("good")
+    device.power_on()
+    device.expect("check failed: ESP_ERR_HTTP_CONNECT")
+    device.expect("offered 1.1.0: install", 30)
+    device.expect("firmware confirmed")
+
+
 def rejected(server, device, reason):
     device.power_on()
     device.expect(booted("1.0.0"))
@@ -274,6 +283,7 @@ def failed_self_test(server, device):
 
 def out_of_memory(server, device):
     """The old image is fine, but the new firmware has no memory left to verify it."""
+    device.watchdog_off = "false"
     fault(server, device, "fault-leak", "bytes of memory left[^$]*self-test failed, rolling back", 90)
     device.never("keeping this one")
 
@@ -370,7 +380,7 @@ def waits_while_busy(server, device):
 
 def becomes_busy_during_download(server, device):
     server.offer("good")
-    server.chunk_delay = 0.5  # the download outlasts the start of the busy time at 25 s
+    server.chunk_delay = 0.7  # the download outlasts the start of the busy time at 25 s
     device.power_on()
     device.expect("downloading 1.1.0", 25)
     device.expect("image verified", 90)
@@ -393,7 +403,7 @@ SCENARIOS = {f.__name__: f for f in (
     becomes_busy_during_download, no_server_after_update,
     failed_self_test, counter_not_saved, waits_while_busy, hang_on_start, crash_on_start,
     power_cut_before_confirm, server_closes_early, security_version_replay, bad_image_retry_limit,
-    good_update, power_cut_during_download, unsigned_image, wrong_key, tampered_image, wrong_product,
+    good_update, checks_when_network_connects, power_cut_during_download, unsigned_image, wrong_key, tampered_image, wrong_product,
     downgrade_replay, untrusted_server, rollout_zero)}
 
 FIRST_FIRMWARE = {
@@ -401,6 +411,7 @@ FIRST_FIRMWARE = {
     "becomes_busy_during_download": "busy-later",
     "counter_not_saved": "nvs-full",
     "download_too_slow": "short-limit",
+    "checks_when_network_connects": "slow-retry",
 }
 
 

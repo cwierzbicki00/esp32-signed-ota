@@ -9,7 +9,7 @@ sign() {
         --base-url https://10.0.2.2:8443 --out "releases/$3"
 }
 for name in base good fault-selftest fault-crash fault-hang fault-block fault-leak old sv1 late busy \
-    busy-later nvs-full short-limit other-product; do
+    busy-later nvs-full short-limit slow-retry other-product; do
     sign $name rsa $name
 done
 sign good rsa-wrong good-wrong-key

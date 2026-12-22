@@ -46,5 +46,9 @@ void signed_ota_boot_guard(void);
  */
 esp_err_t signed_ota_start(const signed_ota_config_t *config);
 
-/* Checks for an update now instead of at the next interval. */
+/*
+ * Checks for an update now instead of at the next interval. Call it each time the
+ * network connects: the first check runs before the network is up, and would
+ * otherwise be repeated only after CONFIG_SIGNED_OTA_RETRY_S.
+ */
 void signed_ota_check_now(void);

@@ -13,17 +13,70 @@ component. It needs only a plain HTTPS file server.
 
 > **Status: tested in an emulator only.** It compiles for the ESP32-C61, but it has not
 > run on a real one. The emulator does not support that chip, so the tests run on an
-> emulated ESP32-C3. Do the [bench tests](docs/design.md#bench-tests-before-release)
+> emulated ESP32-C3. Do the [bench tests](docs/testing.md#bench-tests-before-release)
 > before you ship it.
 
-| Path | What it is |
+## How it works
+
+You sign each release on your own computer and upload it to a web server. The devices
+fetch it from there and check the signature themselves.
+
+```mermaid
+flowchart LR
+    subgraph you[Your computer]
+        B[Build the firmware] --> S[Sign it with<br>your private key]
+    end
+    S -- upload --> W[(HTTPS file server:<br>firmware and manifest.json)]
+    W -- download --> D1[Device]
+    W -- download --> D2[Device]
+    W -- download --> D3[Device]
+```
+
+The flash holds two copies of the firmware. An update goes into the unused copy, so the
+working one is never overwritten.
+
+```mermaid
+flowchart LR
+    A[Check the server<br>once a day] --> B[Download to<br>the unused slot]
+    B --> C[Check the<br>signature]
+    C --> D[Restart when<br>the device is idle]
+    D --> E{Works, and reaches<br>the server?}
+    E -- yes --> F[Keep it]
+    E -- no --> G[Go back to the<br>old version]
+```
+
+This log from the emulator tests shows a bad release undoing itself (trimmed):
+
+```text
+I (6015)  signed_ota: restarting into 1.2.0
+I (482)   app: demo-device 1.2.0
+I (492)   signed_ota: new firmware, self-test started
+E (30502) signed_ota: self-test failed, rolling back
+I (718)   app: demo-device 1.0.0
+```
+
+## Will it fit my product?
+
+| Question | What you need |
 |---|---|
-| `components/signed_ota/` | The component to copy into your firmware |
-| `example/` | Demo app, flash layout and settings |
-| `tools/release.py` | Signs a build, writes the update files and the factory image |
-| `test/` | Build scripts, host tests, emulator tests |
-| `docs/design.md` | How it works, security choices, how to add it, bench tests |
-| `docs/test-report.md` | What was tested and what was not |
+| How big is your firmware? | Up to 3 MB with the supplied layout for 8 MB of flash. The flash must hold two copies. [Other sizes](docs/setup.md#flash-size) are possible |
+| Is the device online? | It needs internet access, for example through the customer's Wi-Fi |
+| Can it lose power? | Yes. After an update it must stay on and online until the new version is confirmed, 5 minutes at most |
+| What do your outputs do during a restart? | They need a resistor that holds them in a safe position. [Check your board](docs/operating-conditions.md#check-your-board) |
+| Have you already shipped devices? | Each one needs one update over USB first, unless it already has this layout and signed firmware |
+| Who keeps the signing key? | One named person, offline, with a backup. The key is permanent |
+
+## What it costs
+
+| Item | Cost |
+|---|---|
+| License | Free, also for commercial products |
+| Parts on your board | None, if it has an ESP32-C61 with enough flash |
+| Monthly fee for each device | None. You host the files yourself |
+| File hosting | Often free. A device makes about 30 small requests a month, plus one download for each update. In December 2026, the free tier of Cloudflare R2 covered 10 million requests a month, enough for about 300,000 devices |
+| Development board to try it | About $9 (ESP32-C61-DevKitC-1, December 2026) |
+
+You also need a web address with an HTTPS certificate.
 
 ## Use it
 
@@ -41,11 +94,28 @@ void app_main(void)
         .before_restart = make_outputs_safe,
     };
     ESP_ERROR_CHECK(signed_ota_start(&ota)); /* before waiting for Wi-Fi */
+
+    /* ... connect to Wi-Fi ... */
+
+    signed_ota_check_now(); /* each time the network connects */
 }
 ```
 
 The flash layout and several settings must be right in the first firmware you program.
-[Adding it to your firmware](docs/design.md#adding-it-to-your-firmware) lists them.
+[Setup](docs/setup.md#add-it-to-your-firmware) lists them.
+
+## Guides
+
+| Guide | What it covers |
+|---|---|
+| [How updates work](docs/how-it-works.md) | Each step, what happens when something fails, manifest, flash layout |
+| [Setup](docs/setup.md) | Try the example, add it to your firmware, all options, server, releases, log messages |
+| [Operating conditions](docs/operating-conditions.md) | Hardware, network and power needs, and limits |
+| [Testing](docs/testing.md) | Real logs, all 26 scenarios, what is not proven, bench tests |
+| [Security](docs/security.md) | What signing protects, the permanent key, flash encryption |
+
+The component is in `components/signed_ota/` and the example in `example/`.
+`tools/release.py` signs a build and writes the update files.
 
 ## Run the tests
 
@@ -54,51 +124,6 @@ Needs Docker and Python 3. The first run also downloads `espressif/idf:v5.5.7` (
 ```sh
 test/all.sh
 ```
-
-## Build and release
-
-1. Create the signing key once. **It is permanent:** devices cannot be moved to another
-   key by an update. Keep it offline, with a backup.
-
-   ```sh
-   test/idf.sh espsecure.py generate_signing_key --version 2 --scheme ecdsa256 signing_key.pem
-   ```
-
-2. For the demo app, put its Wi-Fi and server settings in `example/sdkconfig.local`. Git
-   ignores this file.
-
-   ```
-   CONFIG_EXAMPLE_WIFI_SSID="my-wifi"
-   CONFIG_EXAMPLE_WIFI_PASSWORD="my-password"
-   CONFIG_DEMO_MANIFEST_URL="https://updates.example.com/demo-device/stable/manifest.json"
-   ```
-
-   Update files are signed, not encrypted. Anyone who can download the demo image can
-   read this password in it, so use a test network.
-
-3. Build. Raise the version for every release.
-
-   ```sh
-   test/idf.sh test/build.sh c61 esp32c61 1.0.0
-   ```
-
-4. Sign.
-
-   ```sh
-   test/idf.sh tools/release.py --build build/c61 --key signing_key.pem --base-url https://updates.example.com/demo-device/stable --out out
-   ```
-
-5. Program new boards over USB with the factory file. Do not use `idf.py flash`: it
-   installs an unsigned app, which restarts in a loop. This needs `pip install esptool`
-   on the PC that the board is connected to.
-
-   ```sh
-   python3 -m esptool --chip esp32c61 write_flash 0x0 out/demo-device-1.0.0-factory.bin
-   ```
-
-6. For an update, upload the `.bin` first and `manifest.json` second. Start with
-   `--rollout 5`, then upload the manifest again with a higher number. The server must
-   answer directly: redirects are not followed.
 
 ## How it was made
 

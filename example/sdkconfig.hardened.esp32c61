@@ -1,4 +1,4 @@
-# OPTIONAL. BURNS FUSES PERMANENTLY ON FIRST BOOT. Read docs/design.md first.
+# OPTIONAL. BURNS FUSES PERMANENTLY ON FIRST BOOT. Read docs/security.md first.
 # Flash encryption in release mode, with UART download limited to secure mode.
 # Hardware Secure Boot is left off on purpose: Espressif advisory AR2026-006.
 CONFIG_SECURE_FLASH_ENC_ENABLED=y
