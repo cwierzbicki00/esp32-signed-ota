@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Runs the emulator scenarios, up to 12 at a time, each in its own container.
 # With arguments, runs only those scenarios.
 cd "$(dirname "$0")/.."

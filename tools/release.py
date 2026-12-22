@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """Sign a firmware build and write the files a web server needs.
 
     release.py --build build/c61 --key signing_key.pem \\

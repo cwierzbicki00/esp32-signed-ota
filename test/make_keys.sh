@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Throwaway keys for the emulator tests. Runs inside the toolchain image.
 set -e
 mkdir -p /work/build/keys && cd /work/build/keys

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: MIT */
 /* Host tests for the update decisions. Built with address and undefined-behavior checks. */
 #include <stdio.h>
 #include <string.h>

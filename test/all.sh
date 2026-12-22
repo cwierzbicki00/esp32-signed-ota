@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Builds everything and runs every test. Needs Docker and Python 3 on the host.
 cd "$(dirname "$0")/.."
 set -e

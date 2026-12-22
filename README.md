@@ -107,4 +107,4 @@ AI agent reviewed them. Nobody has done an independent security audit.
 
 ## License
 
-Copyright 2026 Christian Wierzbicki. [Apache 2.0](LICENSE), the same license as ESP-IDF.
+[MIT](LICENSE). ESP-IDF, which this builds on, has its own license (Apache 2.0).

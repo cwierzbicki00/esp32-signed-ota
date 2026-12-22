@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Host tests: update decisions, release tool, ECDSA signatures of the C61 build.
 # Runs inside the toolchain image, after build.sh and sign_all.sh.
 set -e

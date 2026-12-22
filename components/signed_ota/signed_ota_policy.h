@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: MIT */
 /* Update decisions with no hardware or network access, so they run in host tests. */
 #pragma once
 

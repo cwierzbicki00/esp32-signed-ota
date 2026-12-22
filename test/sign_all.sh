@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Signs every emulator build with tools/release.py. Runs inside the toolchain image.
 set -e
 cd /work/build

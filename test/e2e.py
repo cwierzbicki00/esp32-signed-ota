@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """End-to-end OTA tests: real bootloader and firmware in Espressif's QEMU (ESP32-C3),
 real HTTPS server. Runs one scenario per call, inside the toolchain image.
 """

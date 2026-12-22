@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # build.sh NAME TARGET VERSION [PRODUCT] [CONFIG_LINE...]
 # Builds one firmware variant into build/NAME. Runs inside the toolchain image.
 # ESP32-C61 builds also use example/sdkconfig.local if it exists.

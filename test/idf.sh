@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Runs a command inside Espressif's pinned toolchain image, from the package root.
 # CPUS limits it to certain processors (for example CPUS=0-3) for parallel runs.
 set -e

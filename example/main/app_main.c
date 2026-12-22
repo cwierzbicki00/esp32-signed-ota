@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: MIT */
 /* Demo application: shows how product firmware plugs into signed_ota. */
 
 #include <stdio.h>

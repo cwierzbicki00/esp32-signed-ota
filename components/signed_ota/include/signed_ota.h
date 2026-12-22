@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: MIT */
 /* Signed A/B over-the-air updates with automatic rollback. */
 #pragma once
 
